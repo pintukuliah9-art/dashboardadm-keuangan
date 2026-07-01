@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Laporan Harian — Isma</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --teal:   #0D9488;
+  --teal2:  #CCFBF1;
+  --teal3:  #F0FDFA;
+  --navy:   #0D1B35;
+  --blue:   #1A4FA0;
+  --green:  #16A34A;
+  --green2: #DCFCE7;
+  --red:    #DC2626;
+  --red2:   #FEE2E2;
+  --gold:   #D97706;
+  --gold2:  #FEF3C7;
+  --surface:#F8FAFC;
+  --card:   #FFFFFF;
+  --border: #E2E8F0;
+  --text:   #0F172A;
+  --muted:  #64748B;
+  --sidebar:220px;
+}
+body.dark{
+  --surface:#0F172A;--card:#1E293B;--border:#334155;
+  --text:#F1F5F9;--muted:#94A3B8;--navy:#7DD3FC;
+}
+body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);font-size:13.5px}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar);background:var(--navy);color:#fff;
+  position:fixed;top:0;left:0;height:100vh;
+  display:flex;flex-direction:column;z-index:100;
+}
+body.dark .sidebar{background:#1E3A5F}
+.sb-logo{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo-name{font-family:'DM Serif Display',serif;font-size:17px;color:#fff}
+.sb-logo-role{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.sb-nav{flex:1;padding:12px 0;overflow-y:auto}
+.sb-group-label{font-size:9.5px;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:12px 18px 5px}
+.sb-item{
+  display:flex;align-items:center;gap:9px;padding:9px 18px;
+  font-size:12.5px;font-weight:500;color:rgba(255,255,255,.65);
+  cursor:pointer;border-left:3px solid transparent;
+}
+.sb-item:hover{color:#fff;background:rgba(255,255,255,.05)}
+.sb-item.active{color:#fff;background:rgba(255,255,255,.08);border-left-color:var(--teal)}
+.sb-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-badge{
+  margin-left:auto;font-size:9.5px;font-weight:700;
+  padding:2px 7px;border-radius:20px;background:var(--teal);color:#fff;
+}
+.sb-badge.warn{background:var(--gold)}
+.sb-badge.ok{background:var(--green)}
+.sb-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-darkmode{
+  display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.5);
+  cursor:pointer;
+}
+.sb-darkmode:hover{color:#fff}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column}
+.topbar{
+  background:var(--card);border-bottom:1px solid var(--border);
+  padding:12px 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:16px;color:var(--navy)}
+body.dark .topbar-title{color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-badge{
+  display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;
+  background:var(--surface);border:1px solid var(--border);font-size:12px;
+  font-weight:600;cursor:pointer;position:relative;color:var(--muted);
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.live-badge.live .live-dot{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-menu{
+  display:none;position:absolute;top:calc(100% + 6px);right:0;
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px;min-width:240px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:200;
+}
+.sync-menu.open{display:block}
+.sync-menu-item{font-size:12px;color:var(--muted);padding:4px 0}
+.sync-menu-btn{
+  width:100%;padding:7px 12px;border-radius:7px;border:1px solid var(--border);
+  background:none;color:var(--text);font-size:12px;cursor:pointer;text-align:left;
+  margin-top:4px;font-family:'Inter',sans-serif;
+}
+.sync-menu-btn:hover{background:var(--surface)}
+
+.content{padding:20px 24px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* ── PROGRESS RING ── */
+.progress-section{
+  display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;
+}
+.prog-card{
+  flex:1;min-width:140px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;
+}
+.prog-ring{position:relative;width:44px;height:44px;flex-shrink:0}
+.prog-ring svg{transform:rotate(-90deg)}
+.prog-ring-track{fill:none;stroke:var(--border);stroke-width:4}
+.prog-ring-fill{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.prog-ring-label{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:var(--text);
+}
+.prog-info{}
+.prog-title{font-weight:700;font-size:12.5px;margin-bottom:2px}
+.prog-sub{font-size:11px;color:var(--muted)}
+
+/* ── DATEBAR ── */
+.datebar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:11px 16px;margin-bottom:16px;flex-wrap:wrap;
+}
+.datebar-left{display:flex;align-items:center;gap:10px}
+.date-input{
+  border:1.5px solid var(--border);border-radius:8px;padding:6px 11px;
+  font-size:13px;font-family:'Inter',sans-serif;color:var(--text);background:var(--card);
+}
+.status-chip{font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px}
+.status-chip.kosong{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+.status-chip.terisi{background:var(--green2);color:#14532D}
+.status-chip.draft{background:var(--gold2);color:#92400E}
+
+/* ── SECTION ACCORDION ── */
+.lh-section{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.lh-section-head{
+  padding:13px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--navy);
+  cursor:pointer;user-select:none;
+}
+body.dark .lh-section-head{color:var(--text)}
+.lh-section-head:hover{background:var(--surface)}
+.lh-chevron{margin-left:auto;color:var(--muted);font-size:11px;transition:transform .2s}
+.lh-section.collapsed .lh-chevron{transform:rotate(-90deg)}
+.lh-section.collapsed .lh-section-body{display:none}
+.lh-section-body{padding:14px 16px}
+
+/* ── FORM FIELDS ── */
+.lh-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lh-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.lh-field{margin-bottom:0}
+.lh-label{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.lh-input{
+  width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;
+  font-size:13px;font-family:'Inter',sans-serif;color:var(--text);background:var(--card);outline:none;
+}
+.lh-input:focus{border-color:var(--teal)}
+.lh-textarea{min-height:80px;resize:vertical}
+
+/* ── PROGRAM BLOCK (kotak per program) ── */
+.prog-block{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;margin-bottom:12px;
+}
+.prog-block:last-of-type{margin-bottom:0}
+.prog-block-head{
+  font-weight:700;font-size:12.5px;color:var(--navy);margin-bottom:10px;
+  display:flex;align-items:center;gap:7px;
+}
+body.dark .prog-block-head{color:var(--text)}
+.prog-total-row{
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;
+  margin-top:10px;font-size:12px;color:var(--muted);
+}
+.prog-total-val{font-family:'DM Serif Display',serif;font-size:15px;font-weight:700;color:var(--navy)}
+body.dark .prog-total-val{color:var(--text)}
+.grand-total-bar{
+  background:var(--teal);color:#fff;border-radius:10px;
+  padding:11px 16px;display:flex;justify-content:space-between;align-items:center;
+  margin-top:14px;
+}
+.grand-total-bar span{font-weight:700;font-size:13px}
+.grand-total-bar strong{font-family:'DM Serif Display',serif;font-size:18px}
+
+/* ── DYNAMIC ROWS (dana keluar) ── */
+.dyn-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.dyn-row .lh-input{flex:1}
+.dyn-row .lh-input.sm{flex:0 0 130px}
+.dyn-remove{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+  background:none;color:var(--muted);cursor:pointer;flex-shrink:0;font-size:12px;
+}
+.dyn-remove:hover{border-color:var(--red);color:var(--red)}
+.add-row-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:var(--teal);cursor:pointer;padding:6px 0;
+}
+
+/* ── NARATIF (teks capaian/kendala) ── */
+.narasi-chip{
+  font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:var(--gold2);color:#92400E;margin-left:8px;
+}
+.narasi-hint{font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.6}
+.narasi-item{display:flex;gap:8px;margin-bottom:8px}
+.narasi-item .lh-input{flex:1}
+
+/* ── FOOTER BAR ── */
+.footer-bar{
+  position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);
+  padding:12px 16px;display:flex;gap:10px;justify-content:flex-end;
+  border-radius:0 0 12px 12px;
+}
+.btn-draft{
+  padding:9px 18px;border-radius:8px;border:1.5px solid var(--border);
+  background:none;color:var(--muted);font-weight:700;font-size:12.5px;cursor:pointer;font-family:'Inter',sans-serif;
+}
+.btn-submit{
+  padding:9px 22px;border-radius:8px;border:none;background:var(--teal);
+  color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;font-family:'Inter',sans-serif;
+}
+.btn-submit.gold{background:var(--gold)}
+.btn-submit.navy{background:var(--navy)}
+
+/* ── BULAN NARATIF — tab bulan ── */
+.bulan-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.bulan-tab{
+  padding:7px 14px;border-radius:8px;border:1.5px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;background:var(--card);
+}
+.bulan-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bulan-tab .bt-status{font-size:9.5px;margin-left:5px;opacity:.75}
+
+/* ── ALERT ── */
+.alert{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:10px;
+  margin-bottom:14px;font-size:12.5px;line-height:1.6;
+}
+.alert.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.alert.success{background:var(--green2);border:1px solid #BBF7D0;color:#14532D}
+.alert.warn{background:var(--gold2);border:1px solid #FDE68A;color:#92400E}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:20px;right:20px;z-index:999;
+  background:var(--navy);color:#fff;border-radius:10px;padding:12px 18px;
+  min-width:220px;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.2);
+  transform:translateY(80px);opacity:0;transition:all .25s;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-title{font-weight:700;font-size:13px;margin-bottom:2px}
+.toast-body{font-size:12px;color:rgba(255,255,255,.75)}
+
+/* ── SETUP OVERLAY ── */
+.setup-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+}
+.setup-overlay.hidden{display:none}
+.setup-box{
+  background:var(--card);border-radius:16px;padding:28px 32px;max-width:420px;width:90%;
+}
+.setup-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);margin-bottom:6px}
+body.dark .setup-title{color:var(--text)}
+.setup-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6}
+.setup-input{
+  width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;
+  font-size:13px;font-family:'Inter',sans-serif;color:var(--text);background:var(--card);outline:none;margin-bottom:12px;
+}
+.setup-input:focus{border-color:var(--teal)}
+.setup-btn{
+  width:100%;padding:11px;border-radius:9px;border:none;background:var(--teal);
+  color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;
+}
+
+/* ── SUMMARY STATS (laporan bulanan preview) ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.stat-val{font-family:'DM Serif Display',serif;font-size:18px;font-weight:700;color:var(--text)}
+.stat-val.teal{color:var(--teal)}
+.stat-val.green{color:var(--green)}
+.stat-val.red{color:var(--red)}
+
+/* ── TABEL RINGKAS ── */
+.mini-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-tbl th{text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:6px 10px;border-bottom:2px solid var(--border);background:var(--surface)}
+.mini-tbl td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.mini-tbl tr:last-child td{border-bottom:none}
+.mini-tbl .rp{text-align:right;font-weight:700;font-family:'DM Serif Display',serif;font-size:13px}
+.mini-tbl .total-row td{font-weight:700;background:var(--surface);border-top:2px solid var(--border)}
+
+@media(max-width:640px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .lh-grid3{grid-template-columns:1fr}
+  .lh-grid2{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-name">Dashboard Laporan</div>
+    <div class="sb-logo-role">👩‍💼 Ismawati — Keuangan &amp; Administrasi</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-group-label">Input Harian</div>
+    <div class="sb-item active" onclick="nav(this,'page-keuangan')">
+      <span class="sb-icon">💰</span> Keuangan
+      <span class="sb-badge warn" id="badge-keu" style="display:none">!</span>
+    </div>
+    <div class="sb-item" onclick="nav(this,'page-administrasi')">
+      <span class="sb-icon">📂</span> Administrasi
+      <span class="sb-badge warn" id="badge-adm" style="display:none">!</span>
+    </div>
+    <div class="sb-group-label">Laporan Bulanan</div>
+    <div class="sb-item" onclick="nav(this,'page-bulanan-keu')">
+      <span class="sb-icon">📊</span> Ringkasan Keuangan
+    </div>
+    <div class="sb-item" onclick="nav(this,'page-bulanan-adm')">
+      <span class="sb-icon">📋</span> Ringkasan Administrasi
+    </div>
+    <div class="sb-item" onclick="nav(this,'page-naratif')">
+      <span class="sb-icon">✍️</span> Capaian &amp; Kendala
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-darkmode" onclick="toggleDark()"><span id="dark-icon">🌙</span> Mode Gelap</div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">💰 Laporan Harian — Keuangan &amp; Administrasi</div>
+    <div class="topbar-right">
+      <div class="live-badge" id="sync-badge" onclick="toggleSyncMenu()">
+        <span class="live-dot"></span><span id="sync-label">Offline</span>
+        <div class="sync-menu" id="sync-menu">
+          <div class="sync-menu-item">Backend: <b id="sync-menu-url">Belum tersambung</b></div>
+          <div class="sync-menu-item">Update: <b id="sync-menu-time">—</b></div>
+          <button class="sync-menu-btn" onclick="manualRefresh()">🔄 Refresh</button>
+          <button class="sync-menu-btn" onclick="openSetup()">⚙️ Ganti URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+<!-- ══ PAGE: KEUANGAN ══════════════════════════════════════════ -->
+<div id="page-keuangan" class="page active">
+
+  <div class="datebar">
+    <div class="datebar-left">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Tanggal:</span>
+      <input type="date" class="date-input" id="keu-tanggal" onchange="loadKeuangan()"/>
+    </div>
+    <span class="status-chip kosong" id="keu-status-chip">Belum diisi</span>
+  </div>
+
+  <!-- Progress bulan -->
+  <div class="progress-section" id="keu-progress-section"></div>
+
+  <!-- RPL Khusus -->
+  <div class="lh-section" id="sec-rplkhusus">
+    <div class="lh-section-head" onclick="toggleSec('sec-rplkhusus')">
+      📁 RPL Khusus <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="prog-block">
+        <div class="prog-block-head">Pembagian Hak</div>
+        <div class="lh-grid3">
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STISDU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplKhusus_stisdu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STITBU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplKhusus_stitbu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Pintu Kuliah (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplKhusus_pk" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+        </div>
+        <div class="prog-total-row">
+          Total RPL Khusus: <span class="prog-total-val" id="tot-rplKhusus">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RPL Biasa -->
+  <div class="lh-section" id="sec-rplbiasa">
+    <div class="lh-section-head" onclick="toggleSec('sec-rplbiasa')">
+      📁 RPL Biasa <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="prog-block">
+        <div class="prog-block-head">Pembagian Hak</div>
+        <div class="lh-grid3">
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STISDU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplBiasa_stisdu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STITBU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplBiasa_stitbu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Pintu Kuliah (Rp)</div>
+            <input type="number" class="lh-input" id="keu-rplBiasa_pk" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+        </div>
+        <div class="prog-total-row">
+          Total RPL Biasa: <span class="prog-total-val" id="tot-rplBiasa">Rp 0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- K. Karyawan -->
+  <div class="lh-section" id="sec-kkaryawan">
+    <div class="lh-section-head" onclick="toggleSec('sec-kkaryawan')">
+      📁 K. Karyawan <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="prog-block">
+        <div class="prog-block-head">Pembagian Hak</div>
+        <div class="lh-grid3">
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STISDU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-kKaryawan_stisdu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Mitra STITBU (Rp)</div>
+            <input type="number" class="lh-input" id="keu-kKaryawan_stitbu" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+          <div class="lh-field">
+            <div class="lh-label">Hak Pintu Kuliah (Rp)</div>
+            <input type="number" class="lh-input" id="keu-kKaryawan_pk" placeholder="0" oninput="hitungTotal()"/>
+          </div>
+        </div>
+        <div class="prog-total-row">
+          Total K. Karyawan: <span class="prog-total-val" id="tot-kKaryawan">Rp 0</span>
+        </div>
+      </div>
+      <div class="grand-total-bar">
+        <span>Total Dana Masuk Hari Ini</span>
+        <strong id="grand-total-masuk">Rp 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kas SPV -->
+  <div class="lh-section" id="sec-kasspv">
+    <div class="lh-section-head" onclick="toggleSec('sec-kasspv')">
+      🏦 Kas SPV — Saldo Sekarang <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="alert info">
+        <span>ℹ️</span>
+        <span>Isi saldo kas yang <b>sedang dipegang</b> per akhir hari ini — bukan selisih, tapi total saldo aktual.</span>
+      </div>
+      <div class="lh-grid3">
+        <div class="lh-field"><div class="lh-label">Kas Setor (Rp)</div><input type="number" class="lh-input" id="keu-kasSetor" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Kas STISDU (Rp)</div><input type="number" class="lh-input" id="keu-kasStisdu" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Kas STITBU (Rp)</div><input type="number" class="lh-input" id="keu-kasStitbu" placeholder="0"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dana Keluar -->
+  <div class="lh-section" id="sec-danakeluar">
+    <div class="lh-section-head" onclick="toggleSec('sec-danakeluar')">
+      📤 Dana Keluar <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div id="danakeluar-list"></div>
+      <div class="add-row-btn" onclick="addDanaKeluar()">＋ Tambah Pos Pengeluaran</div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="btn-draft" onclick="saveKeuangan(false)">💾 Simpan Draft</button>
+    <button class="btn-submit" onclick="saveKeuangan(true)">✅ Submit Keuangan</button>
+  </div>
+
+</div><!-- /page-keuangan -->
+
+
+<!-- ══ PAGE: ADMINISTRASI ═══════════════════════════════════════ -->
+<div id="page-administrasi" class="page">
+
+  <div class="datebar">
+    <div class="datebar-left">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Tanggal:</span>
+      <input type="date" class="date-input" id="adm-tanggal" onchange="loadAdministrasi()"/>
+    </div>
+    <span class="status-chip kosong" id="adm-status-chip">Belum diisi</span>
+  </div>
+
+  <div class="progress-section" id="adm-progress-section"></div>
+
+  <!-- RPL Khusus -->
+  <div class="lh-section" id="sec-adm-rpl">
+    <div class="lh-section-head" onclick="toggleSec('sec-adm-rpl')">
+      📁 Data RPL Khusus <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="lh-grid3">
+        <div class="lh-field"><div class="lh-label">Data Baru (Berkas)</div><input type="number" class="lh-input" id="adm-rplKhususDataBaru" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Validasi Data</div><input type="number" class="lh-input" id="adm-rplKhususValidasi" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">On PDDikti</div><input type="number" class="lh-input" id="adm-rplKhususOnPDDikti" placeholder="0"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RPL Biasa -->
+  <div class="lh-section" id="sec-adm-rplbiasa">
+    <div class="lh-section-head" onclick="toggleSec('sec-adm-rplbiasa')">
+      📂 Data RPL Biasa <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="lh-grid3">
+        <div class="lh-field"><div class="lh-label">Total Berkas</div><input type="number" class="lh-input" id="adm-rplTotal" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">RPL 1 Tahun</div><input type="number" class="lh-input" id="adm-rpl1Tahun" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Pengajuan Input</div><input type="number" class="lh-input" id="adm-rplPengajuanInput" placeholder="0"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Berkas Selesai -->
+  <div class="lh-section" id="sec-adm-berkas">
+    <div class="lh-section-head" onclick="toggleSec('sec-adm-berkas')">
+      ✅ Berkas Selesai <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="lh-grid3">
+        <div class="lh-field"><div class="lh-label">STISDU</div><input type="number" class="lh-input" id="adm-berkasSelesaiStisdu" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">STITBU</div><input type="number" class="lh-input" id="adm-berkasSelesaiStitbu" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Lainnya</div><input type="number" class="lh-input" id="adm-berkasSelesaiLain" placeholder="0"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capaian Revisi & Maintenance -->
+  <div class="lh-section" id="sec-adm-revisi">
+    <div class="lh-section-head" onclick="toggleSec('sec-adm-revisi')">
+      🔧 Revisi &amp; Maintenance <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div class="lh-grid2">
+        <div class="lh-field"><div class="lh-label">Data Terevisi STITBU</div><input type="number" class="lh-input" id="adm-dataTerevisiSTITBU" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">SKL STISDU</div><input type="number" class="lh-input" id="adm-sklSTISDU" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Surat Hybrid STISDU</div><input type="number" class="lh-input" id="adm-suratHybridSTISDU" placeholder="0"/></div>
+        <div class="lh-field"><div class="lh-label">Maintenance Pulih</div><input type="number" class="lh-input" id="adm-maintenanceHilang" placeholder="0"/></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="btn-draft" onclick="saveAdministrasi(false)">💾 Simpan Draft</button>
+    <button class="btn-submit" onclick="saveAdministrasi(true)">✅ Submit Administrasi</button>
+  </div>
+
+</div><!-- /page-administrasi -->
+
+
+<!-- ══ PAGE: RINGKASAN BULANAN KEUANGAN ═══════════════════════ -->
+<div id="page-bulanan-keu" class="page">
+  <div class="datebar" style="margin-bottom:16px">
+    <div class="datebar-left">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Periode:</span>
+      <select class="date-input" id="bulkeu-periode" onchange="loadBulananKeu()"></select>
+    </div>
+    <span class="status-chip" id="bulkeu-chip">Memuat...</span>
+  </div>
+  <div id="bulkeu-content">
+    <div style="text-align:center;padding:40px;color:var(--muted)">⏳ Pilih periode untuk melihat ringkasan...</div>
+  </div>
+</div><!-- /page-bulanan-keu -->
+
+
+<!-- ══ PAGE: RINGKASAN BULANAN ADMINISTRASI ═══════════════════ -->
+<div id="page-bulanan-adm" class="page">
+  <div class="datebar" style="margin-bottom:16px">
+    <div class="datebar-left">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Periode:</span>
+      <select class="date-input" id="buladm-periode" onchange="loadBulananAdm()"></select>
+    </div>
+    <span class="status-chip" id="buladm-chip">Memuat...</span>
+  </div>
+  <div id="buladm-content">
+    <div style="text-align:center;padding:40px;color:var(--muted)">⏳ Pilih periode untuk melihat ringkasan...</div>
+  </div>
+</div><!-- /page-bulanan-adm -->
+
+
+<!-- ══ PAGE: NARATIF (Capaian & Kendala) ═════════════════════ -->
+<div id="page-naratif" class="page">
+  <div class="datebar" style="margin-bottom:16px">
+    <div class="datebar-left">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Periode:</span>
+      <select class="date-input" id="narasi-periode" onchange="loadNarasi()"></select>
+    </div>
+    <span class="status-chip" id="narasi-chip">Draft</span>
+  </div>
+
+  <div class="alert warn" style="margin-bottom:16px">
+    <span>📝</span>
+    <span>Angka-angka sudah terakumulasi otomatis dari input harian. Di sini kamu hanya perlu menuliskan <b>capaian, kendala, dan solusi</b> dalam bentuk poin singkat.</span>
+  </div>
+
+  <!-- Keuangan naratif -->
+  <div class="lh-section" id="sec-nar-keu">
+    <div class="lh-section-head" onclick="toggleSec('sec-nar-keu')">
+      💰 Keuangan — Capaian &amp; Kendala <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div style="margin-bottom:14px">
+        <div class="lh-label" style="margin-bottom:8px">✅ Capaian <span style="color:var(--muted);font-weight:500;text-transform:none">(satu poin per baris)</span></div>
+        <div id="nar-keu-capaian-list"></div>
+        <div class="add-row-btn" onclick="addNarasiItem('nar-keu-capaian-list')">＋ Tambah Capaian</div>
+      </div>
+      <div style="margin-bottom:14px">
+        <div class="lh-label" style="margin-bottom:8px">⚠️ Kendala</div>
+        <div id="nar-keu-kendala-list"></div>
+        <div class="add-row-btn" onclick="addNarasiItem('nar-keu-kendala-list')">＋ Tambah Kendala</div>
+      </div>
+      <div>
+        <div class="lh-label" style="margin-bottom:8px">💡 Solusi &amp; Tindak Lanjut</div>
+        <div id="nar-keu-solusi-list"></div>
+        <div class="add-row-btn" onclick="addNarasiItem('nar-keu-solusi-list')">＋ Tambah Solusi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Administrasi naratif -->
+  <div class="lh-section" id="sec-nar-adm">
+    <div class="lh-section-head" onclick="toggleSec('sec-nar-adm')">
+      📂 Administrasi — Capaian &amp; Kendala <span class="lh-chevron">▾</span>
+    </div>
+    <div class="lh-section-body">
+      <div style="margin-bottom:14px">
+        <div class="lh-label" style="margin-bottom:8px">✅ Capaian</div>
+        <div id="nar-adm-capaian-list"></div>
+        <div class="add-row-btn" onclick="addNarasiItem('nar-adm-capaian-list')">＋ Tambah Capaian</div>
+      </div>
+      <div>
+        <div class="lh-label" style="margin-bottom:8px">⚠️ Kendala &amp; Tindak Lanjut</div>
+        <div id="nar-adm-kendala-list"></div>
+        <div class="add-row-btn" onclick="addNarasiItem('nar-adm-kendala-list')">＋ Tambah Kendala</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="btn-draft" onclick="saveNarasi(false)">💾 Simpan Draft</button>
+    <button class="btn-submit gold" onclick="saveNarasi(true)">📤 Kirim ke GM</button>
+  </div>
+
+</div><!-- /page-naratif -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- SETUP OVERLAY -->
+<div class="setup-overlay" id="setup-overlay">
+  <div class="setup-box">
+    <div class="setup-title">Hubungkan ke Google Sheets</div>
+    <div class="setup-sub">Tempel Web App URL dari Apps Script. Minta URL ini ke GM jika belum punya.</div>
+    <input class="setup-input" id="setup-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"/>
+    <button class="setup-btn" onclick="simpanSetup()">Hubungkan</button>
+    <div style="margin-top:10px;text-align:center">
+      <span style="font-size:12px;color:var(--muted);cursor:pointer" onclick="demoMode()">Coba tanpa backend (mode demo)</span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toast-title"></div>
+  <div class="toast-body" id="toast-body"></div>
+</div>
+
+<script>
+/* ═════════════════════════════════════════════════════════════
+   DASHBOARD ISMA — Keuangan & Administrasi
+   Versi: 1.0 | Koneksi ke Code.gs via Apps Script Web App
+═════════════════════════════════════════════════════════════ */
+
+const NAMA_USER  = 'Isma';
+let   BACKEND    = '';
+let   DEMO_MODE  = false;
+let   danaKeluar = [];
+let   periodeList = [];
+
+// ── Init ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  setTanggalDefault();
+  const url = localStorage.getItem('isma-backend-url');
+  if (url) {
+    BACKEND = url;
+    document.getElementById('setup-overlay').classList.add('hidden');
+    document.getElementById('sync-menu-url').textContent = 'Tersambung';
+    setSyncStatus('live');
+    initialLoad();
+  }
+});
+
+function setTanggalDefault() {
+  const today = todayStr();
+  ['keu-tanggal','adm-tanggal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+}
+
+function initialLoad() {
+  loadPeriodeOptions();
+  loadKeuangan();
+  loadProgressBulan('Keuangan', 'keu-progress-section');
+  loadProgressBulan('Administrasi', 'adm-progress-section');
+  checkBadgePengingat();
+}
+
+// ── Setup & koneksi ───────────────────────────────────────────
+function simpanSetup() {
+  const url = document.getElementById('setup-url').value.trim();
+  if (!url.includes('script.google.com')) {
+    toast('URL salah', 'Pastikan URL dari Apps Script Web App deployment.', 'warn');
+    return;
+  }
+  BACKEND = url;
+  localStorage.setItem('isma-backend-url', url);
+  document.getElementById('setup-overlay').classList.add('hidden');
+  setSyncStatus('live');
+  initialLoad();
+  toast('✅ Terhubung', 'Dashboard siap digunakan.');
+}
+
+function demoMode() {
+  DEMO_MODE = true;
+  document.getElementById('setup-overlay').classList.add('hidden');
+  document.getElementById('sync-menu-url').textContent = 'Demo Mode';
+  setSyncStatus('demo');
+  setTanggalDefault();
+  loadPeriodeOptions();
+  toast('🧪 Mode Demo', 'Perubahan tidak tersimpan ke Sheets.');
+}
+
+function openSetup() {
+  document.getElementById('sync-menu').classList.remove('open');
+  document.getElementById('setup-overlay').classList.remove('hidden');
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function nav(el, pageId) {
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (pageId === 'page-bulanan-keu')  loadBulananKeu();
+  if (pageId === 'page-bulanan-adm')  loadBulananAdm();
+  if (pageId === 'page-naratif')      loadNarasi();
+  if (pageId === 'page-administrasi') loadAdministrasi();
+}
+
+// ── Accordion ─────────────────────────────────────────────────
+function toggleSec(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+// ── Sync status ────────────────────────────────────────────────
+function setSyncStatus(s) {
+  const badge = document.getElementById('sync-badge');
+  const dot   = badge.querySelector('.live-dot');
+  const label = document.getElementById('sync-label');
+  badge.classList.toggle('live', s === 'live');
+  if (s === 'live')        { dot.style.background = 'var(--green)'; label.textContent = 'Live'; }
+  else if (s === 'demo')   { dot.style.background = 'var(--gold)';  label.textContent = 'Demo'; }
+  else                     { dot.style.background = 'var(--muted)'; label.textContent = 'Offline'; }
+}
+
+function toggleSyncMenu() {
+  document.getElementById('sync-menu').classList.toggle('open');
+}
+
+function manualRefresh() {
+  document.getElementById('sync-menu').classList.remove('open');
+  initialLoad();
+  toast('🔄 Refresh', 'Data diperbarui dari Sheets.');
+}
+
+// ── API helper ────────────────────────────────────────────────
+async function apiGet(params) {
+  if (DEMO_MODE || !BACKEND) return null;
+  const url = BACKEND + '?' + new URLSearchParams(params).toString();
+  const res = await fetch(url);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error);
+  return json.data;
+}
+
+async function apiPost(action, payload) {
+  if (DEMO_MODE || !BACKEND) { toast('Mode Demo', 'Data tidak tersimpan ke Sheets.', 'warn'); return null; }
+  const res = await fetch(BACKEND, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, payload })
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error);
+  document.getElementById('sync-menu-time').textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  return json.data;
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function periodeStr(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function periodeLabel(p) {
+  const [y, m] = p.split('-');
+  const bln = ['','Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return bln[parseInt(m)] + ' ' + y;
+}
+
+function formatRp(n) {
+  return 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
+}
+
+function numVal(id) {
+  return Number(document.getElementById(id)?.value) || 0;
+}
+
+function setVal(id, v) {
+  const el = document.getElementById(id);
+  if (el) el.value = (v !== undefined && v !== null && v !== '') ? v : '';
+}
+
+function escapeHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastTimer;
+function toast(title, body, type) {
+  const el = document.getElementById('toast');
+  el.style.background = type === 'warn' ? 'var(--gold)' : type === 'err' ? 'var(--red)' : 'var(--navy)';
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent  = body || '';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ── Dark mode ─────────────────────────────────────────────────
+function toggleDark() {
+  const on = document.body.classList.toggle('dark');
+  document.getElementById('dark-icon').textContent = on ? '☀️' : '🌙';
+  try { localStorage.setItem('isma-theme', on ? 'dark' : 'light'); } catch(e) {}
+}
+(function initTheme() {
+  try { if (localStorage.getItem('isma-theme') === 'dark') { document.body.classList.add('dark'); document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('dark-icon'); if (el) el.textContent = '☀️'; }); } } catch(e) {}
+})();
+
+// ── Progress ring ─────────────────────────────────────────────
+function renderProgressRing(pct, color) {
+  const r = 17, c = 2*Math.PI*r;
+  const offset = c - (pct/100)*c;
+  return `<svg width="44" height="44" viewBox="0 0 44 44">
+    <circle class="prog-ring-track" cx="22" cy="22" r="${r}"/>
+    <circle class="prog-ring-fill" cx="22" cy="22" r="${r}"
+      stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+  </svg>`;
+}
+
+function renderProgressCard(label, hariTerisi, totalHariKerja, color) {
+  const pct = totalHariKerja ? Math.round(hariTerisi/totalHariKerja*100) : 0;
+  return `<div class="prog-card">
+    <div class="prog-ring">
+      ${renderProgressRing(pct, color)}
+      <div class="prog-ring-label">${pct}%</div>
+    </div>
+    <div class="prog-info">
+      <div class="prog-title">${escapeHtml(label)}</div>
+      <div class="prog-sub">${hariTerisi} / ${totalHariKerja} hari terisi</div>
+    </div>
+  </div>`;
+}
+
+async function loadProgressBulan(divisi, containerId) {
+  const periode = periodeStr();
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  try {
+    const data = await apiGet({ action: 'getProgressBulan', periode, divisi });
+    const p = data ? data.progress : { hariTerisi: 0, totalHariKerja: 22 };
+    const color = p.persen >= 80 ? 'var(--green)' : p.persen >= 40 ? 'var(--gold)' : 'var(--red)';
+    container.innerHTML = renderProgressCard(divisi + ' — ' + periodeLabel(periode), p.hariTerisi, p.totalHariKerja, color);
+  } catch(e) {
+    container.innerHTML = renderProgressCard(divisi + ' — ' + periodeLabel(periode), 0, 22, 'var(--muted)');
+  }
+}
+
+// ── Badge pengingat sidebar ────────────────────────────────────
+async function checkBadgePengingat() {
+  const today = todayStr();
+  ['Keuangan','Administrasi'].forEach(async (divisi, i) => {
+    const badgeId = i === 0 ? 'badge-keu' : 'badge-adm';
+    try {
+      const data = await apiGet({ action: 'getLaporanHarianByTanggal', tanggal: today, divisi });
+      const sudah = data && data.laporanHarian && data.laporanHarian.status === 'submitted';
+      const badge = document.getElementById(badgeId);
+      if (badge) badge.style.display = sudah ? 'none' : 'flex';
+    } catch(e) {}
+  });
+}
+
+// ── Periode dropdown ──────────────────────────────────────────
+async function loadPeriodeOptions() {
+  const now    = new Date();
+  const bulan  = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  // Buat 12 bulan terakhir
+  const options = [];
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const val = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    const lbl = bulan[d.getMonth()+1] + ' ' + d.getFullYear();
+    options.push({ val, lbl });
+  }
+  ['bulkeu-periode','buladm-periode','narasi-periode'].forEach(selId => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    sel.innerHTML = options.map(o => `<option value="${o.val}">${o.lbl}</option>`).join('');
+  });
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   KEUANGAN — Load & Save
+════════════════════════════════════════════════════════════ */
+
+function hitungTotal() {
+  const v  = id => numVal('keu-'+id);
+  const totalRplKhusus = v('rplKhusus_stisdu')  + v('rplKhusus_stitbu')  + v('rplKhusus_pk');
+  const totalRplBiasa  = v('rplBiasa_stisdu')   + v('rplBiasa_stitbu')   + v('rplBiasa_pk');
+  const totalKKaryawan = v('kKaryawan_stisdu') + v('kKaryawan_stitbu') + v('kKaryawan_pk');
+  const grand = totalRplKhusus + totalRplBiasa + totalKKaryawan;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = formatRp(val); };
+  set('tot-rplKhusus',  totalRplKhusus);
+  set('tot-rplBiasa',   totalRplBiasa);
+  set('tot-kKaryawan',  totalKKaryawan);
+  set('grand-total-masuk', grand);
+}
+
+async function loadKeuangan() {
+  const tanggal = document.getElementById('keu-tanggal').value;
+  const chip    = document.getElementById('keu-status-chip');
+  chip.className = 'status-chip kosong'; chip.textContent = 'Memuat...';
+  try {
+    const data = await apiGet({ action: 'getLaporanHarianByTanggal', tanggal, divisi: 'Keuangan' });
+    const lap  = data ? data.laporanHarian : null;
+    fillKeuangan(lap);
+    if (lap) {
+      chip.className = 'status-chip terisi';
+      chip.textContent = lap.status === 'submitted' ? `✓ Terisi (${lap.diisi_oleh})` : 'Draft';
+    } else {
+      chip.className = 'status-chip kosong'; chip.textContent = 'Belum diisi';
+    }
+  } catch(e) {
+    chip.className = 'status-chip kosong'; chip.textContent = 'Belum diisi';
+    fillKeuangan(null);
+  }
+}
+
+function fillKeuangan(lap) {
+  const fields = [
+    'rplKhusus_stisdu','rplKhusus_stitbu','rplKhusus_pk',
+    'rplBiasa_stisdu','rplBiasa_stitbu','rplBiasa_pk',
+    'kKaryawan_stisdu','kKaryawan_stitbu','kKaryawan_pk',
+    'kasSetor','kasStisdu','kasStitbu'
+  ];
+  fields.forEach(f => setVal('keu-'+f, lap ? lap[f] : ''));
+  danaKeluar = lap && lap.danaKeluarDetail ? JSON.parse(JSON.stringify(lap.danaKeluarDetail)) : [];
+  renderDanaKeluar();
+  hitungTotal();
+}
+
+function collectKeuangan() {
+  const v = f => numVal('keu-'+f);
+  return {
+    tanggal:  document.getElementById('keu-tanggal').value,
+    divisi:   'Keuangan',
+    diisi_oleh: NAMA_USER,
+    rplKhusus_stisdu: v('rplKhusus_stisdu'), rplKhusus_stitbu: v('rplKhusus_stitbu'), rplKhusus_pk: v('rplKhusus_pk'),
+    rplBiasa_stisdu:  v('rplBiasa_stisdu'),  rplBiasa_stitbu:  v('rplBiasa_stitbu'),  rplBiasa_pk:  v('rplBiasa_pk'),
+    kKaryawan_stisdu: v('kKaryawan_stisdu'), kKaryawan_stitbu: v('kKaryawan_stitbu'), kKaryawan_pk: v('kKaryawan_pk'),
+    kasSetor:  v('kasSetor'), kasStisdu: v('kasStisdu'), kasStitbu: v('kasStitbu'),
+    danaKeluarDetail: danaKeluar.filter(r => r.keterangan || r.jumlah)
+  };
+}
+
+async function saveKeuangan(isSubmit) {
+  const payload = collectKeuangan();
+  if (!payload.tanggal) { toast('⚠️ Tanggal kosong', 'Pilih tanggal terlebih dahulu.', 'warn'); return; }
+  payload.status = isSubmit ? 'submitted' : 'draft';
+  try {
+    await apiPost('saveLaporanHarian', payload);
+    const chip = document.getElementById('keu-status-chip');
+    chip.className = 'status-chip terisi';
+    chip.textContent = isSubmit ? `✓ Terisi (${NAMA_USER})` : 'Draft tersimpan';
+    toast(isSubmit ? '✅ Keuangan Tersimpan' : '💾 Draft Tersimpan', isSubmit ? 'Laporan keuangan hari ini berhasil disubmit.' : '');
+    if (isSubmit) {
+      document.getElementById('badge-keu').style.display = 'none';
+      loadProgressBulan('Keuangan', 'keu-progress-section');
+    }
+  } catch(e) {
+    toast('❌ Gagal', e.message, 'err');
+  }
+}
+
+// Dana Keluar
+function renderDanaKeluar() {
+  const wrap = document.getElementById('danakeluar-list');
+  if (danaKeluar.length === 0) {
+    wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0">Belum ada pengeluaran hari ini.</div>';
+    return;
+  }
+  wrap.innerHTML = danaKeluar.map((row, i) => `
+    <div class="dyn-row">
+      <input class="lh-input" placeholder="Keterangan" value="${escapeHtml(row.keterangan||'')}"
+        oninput="danaKeluar[${i}].keterangan=this.value"/>
+      <input class="lh-input sm" type="number" placeholder="Jumlah (Rp)" value="${row.jumlah||''}"
+        oninput="danaKeluar[${i}].jumlah=this.value"/>
+      <button class="dyn-remove" onclick="danaKeluar.splice(${i},1);renderDanaKeluar()">✕</button>
+    </div>`).join('');
+}
+
+function addDanaKeluar() {
+  danaKeluar.push({ keterangan: '', jumlah: '' });
+  renderDanaKeluar();
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   ADMINISTRASI — Load & Save
+════════════════════════════════════════════════════════════ */
+
+async function loadAdministrasi() {
+  const tanggal = document.getElementById('adm-tanggal').value;
+  const chip    = document.getElementById('adm-status-chip');
+  chip.className = 'status-chip kosong'; chip.textContent = 'Memuat...';
+  try {
+    const data = await apiGet({ action: 'getLaporanHarianByTanggal', tanggal, divisi: 'Administrasi' });
+    const lap  = data ? data.laporanHarian : null;
+    fillAdministrasi(lap);
+    chip.className = lap ? 'status-chip terisi' : 'status-chip kosong';
+    chip.textContent = lap ? (lap.status === 'submitted' ? `✓ Terisi (${lap.diisi_oleh})` : 'Draft') : 'Belum diisi';
+  } catch(e) {
+    chip.className = 'status-chip kosong'; chip.textContent = 'Belum diisi';
+    fillAdministrasi(null);
+  }
+}
+
+function fillAdministrasi(lap) {
+  [
+    'rplKhususDataBaru','rplKhususValidasi','rplKhususOnPDDikti',
+    'rplTotal','rpl1Tahun','rplPengajuanInput',
+    'berkasSelesaiStisdu','berkasSelesaiStitbu','berkasSelesaiLain',
+    'dataTerevisiSTITBU','sklSTISDU','suratHybridSTISDU','maintenanceHilang'
+  ].forEach(f => setVal('adm-'+f, lap ? lap[f] : ''));
+}
+
+function collectAdministrasi() {
+  const v = f => numVal('adm-'+f);
+  return {
+    tanggal:  document.getElementById('adm-tanggal').value,
+    divisi:   'Administrasi',
+    diisi_oleh: NAMA_USER,
+    rplKhususDataBaru:   v('rplKhususDataBaru'),   rplKhususValidasi: v('rplKhususValidasi'), rplKhususOnPDDikti: v('rplKhususOnPDDikti'),
+    rplTotal:            v('rplTotal'),             rpl1Tahun:         v('rpl1Tahun'),          rplPengajuanInput:  v('rplPengajuanInput'),
+    berkasSelesaiStisdu: v('berkasSelesaiStisdu'),  berkasSelesaiStitbu: v('berkasSelesaiStitbu'), berkasSelesaiLain: v('berkasSelesaiLain'),
+    dataTerevisiSTITBU:  v('dataTerevisiSTITBU'),   sklSTISDU:         v('sklSTISDU'),          suratHybridSTISDU: v('suratHybridSTISDU'), maintenanceHilang: v('maintenanceHilang')
+  };
+}
+
+async function saveAdministrasi(isSubmit) {
+  const payload = collectAdministrasi();
+  if (!payload.tanggal) { toast('⚠️ Tanggal kosong', 'Pilih tanggal terlebih dahulu.', 'warn'); return; }
+  payload.status = isSubmit ? 'submitted' : 'draft';
+  try {
+    await apiPost('saveLaporanHarian', payload);
+    const chip = document.getElementById('adm-status-chip');
+    chip.className = 'status-chip terisi';
+    chip.textContent = isSubmit ? `✓ Terisi (${NAMA_USER})` : 'Draft tersimpan';
+    toast(isSubmit ? '✅ Administrasi Tersimpan' : '💾 Draft Tersimpan', '');
+    if (isSubmit) {
+      document.getElementById('badge-adm').style.display = 'none';
+      loadProgressBulan('Administrasi', 'adm-progress-section');
+    }
+  } catch(e) {
+    toast('❌ Gagal', e.message, 'err');
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   RINGKASAN BULANAN — Keuangan
+════════════════════════════════════════════════════════════ */
+
+async function loadBulananKeu() {
+  const periode = document.getElementById('bulkeu-periode').value;
+  const chip    = document.getElementById('bulkeu-chip');
+  const content = document.getElementById('bulkeu-content');
+  chip.textContent = 'Memuat...'; chip.className = 'status-chip draft';
+  content.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">⏳ Menghitung dari data harian...</div>';
+  try {
+    const data = await apiGet({ action: 'getRollupBulanan', periode, divisi: 'Keuangan' });
+    const k = data ? data.rollup.keuangan : null;
+    chip.className = 'status-chip terisi'; chip.textContent = periodeLabel(periode);
+    content.innerHTML = k ? renderKeuBulanan(k, periode) : '<div style="padding:30px;text-align:center;color:var(--muted)">Belum ada data keuangan di periode ini.</div>';
+  } catch(e) {
+    chip.className = 'status-chip kosong'; chip.textContent = 'Error';
+    content.innerHTML = `<div class="alert warn"><span>⚠️</span><span>Gagal memuat: ${e.message}</span></div>`;
+  }
+}
+
+function renderKeuBulanan(k, periode) {
+  const r = (n) => `<span style="font-family:'DM Serif Display',serif;font-weight:700">${formatRp(n)}</span>`;
+  return `
+    <div class="alert success"><span>✓</span><span>Ringkasan <b>otomatis</b> dari seluruh input harian Keuangan bulan ${periodeLabel(periode)}.</span></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-lbl">Total Dana Masuk</div><div class="stat-val teal">${formatRp(k.totalDanaMasuk)}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Total Dana Keluar</div><div class="stat-val red">${formatRp(k.totalDanaKeluar)}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Selisih</div><div class="stat-val ${k.totalDanaMasuk - k.totalDanaKeluar >= 0 ? 'green' : 'red'}">${formatRp(k.totalDanaMasuk - k.totalDanaKeluar)}</div></div>
+    </div>
+    <div class="lh-section" style="margin-bottom:12px">
+      <div class="lh-section-head" style="cursor:default">📊 Dana Masuk per Program &amp; Hak</div>
+      <div class="lh-section-body" style="padding:0">
+        <table class="mini-tbl">
+          <thead><tr><th>Program</th><th>Hak Mitra STISDU</th><th>Hak Mitra STITBU</th><th>Hak Pintu Kuliah</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td><b>RPL Khusus</b></td><td class="rp">${formatRp((k.rplKhusus||{}).stisdu)}</td><td class="rp">${formatRp((k.rplKhusus||{}).stitbu)}</td><td class="rp">${formatRp((k.rplKhusus||{}).pk)}</td><td class="rp">${formatRp((k.rplKhusus||{}).total)}</td></tr>
+            <tr><td><b>RPL Biasa</b></td><td class="rp">${formatRp((k.rplBiasa||{}).stisdu)}</td><td class="rp">${formatRp((k.rplBiasa||{}).stitbu)}</td><td class="rp">${formatRp((k.rplBiasa||{}).pk)}</td><td class="rp">${formatRp((k.rplBiasa||{}).total)}</td></tr>
+            <tr><td><b>K. Karyawan</b></td><td class="rp">${formatRp((k.kKaryawan||{}).stisdu)}</td><td class="rp">${formatRp((k.kKaryawan||{}).stitbu)}</td><td class="rp">${formatRp((k.kKaryawan||{}).pk)}</td><td class="rp">${formatRp((k.kKaryawan||{}).total)}</td></tr>
+            <tr class="total-row"><td><b>Total per Hak</b></td><td class="rp">${formatRp(k.hakStisdu)}</td><td class="rp">${formatRp(k.hakStitbu)}</td><td class="rp">${formatRp(k.hakPK)}</td><td class="rp">${formatRp(k.totalDanaMasuk)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    ${k.kasSPV ? `
+    <div class="lh-section">
+      <div class="lh-section-head" style="cursor:default">🏦 Saldo Kas SPV (terakhir dilaporkan)</div>
+      <div class="lh-section-body">
+        <div class="lh-grid3">
+          <div class="stat-box"><div class="stat-lbl">Kas Setor</div><div class="stat-val">${formatRp(k.kasSPV.setor)}</div></div>
+          <div class="stat-box"><div class="stat-lbl">Kas STISDU</div><div class="stat-val">${formatRp(k.kasSPV.stisdu)}</div></div>
+          <div class="stat-box"><div class="stat-lbl">Kas STITBU</div><div class="stat-val">${formatRp(k.kasSPV.stitbu)}</div></div>
+        </div>
+      </div>
+    </div>` : ''}`;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   RINGKASAN BULANAN — Administrasi
+════════════════════════════════════════════════════════════ */
+
+async function loadBulananAdm() {
+  const periode = document.getElementById('buladm-periode').value;
+  const chip    = document.getElementById('buladm-chip');
+  const content = document.getElementById('buladm-content');
+  chip.textContent = 'Memuat...'; chip.className = 'status-chip draft';
+  content.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">⏳ Menghitung...</div>';
+  try {
+    const data = await apiGet({ action: 'getRollupBulanan', periode, divisi: 'Administrasi' });
+    const a = data ? data.rollup.administrasi : null;
+    chip.className = 'status-chip terisi'; chip.textContent = periodeLabel(periode);
+    content.innerHTML = a ? renderAdmBulanan(a, periode) : '<div style="padding:30px;text-align:center;color:var(--muted)">Belum ada data administrasi di periode ini.</div>';
+  } catch(e) {
+    content.innerHTML = `<div class="alert warn"><span>⚠️</span><span>${e.message}</span></div>`;
+  }
+}
+
+function renderAdmBulanan(a, periode) {
+  return `
+    <div class="alert success"><span>✓</span><span>Ringkasan <b>otomatis</b> dari seluruh input harian Administrasi bulan ${periodeLabel(periode)}.</span></div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-lbl">Total Berkas Selesai</div><div class="stat-val teal">${a.totalBerkasSelesai||0}</div></div>
+      <div class="stat-box"><div class="stat-lbl">RPL Khusus Data Baru</div><div class="stat-val">${a.rplKhususDataBaru||0}</div></div>
+      <div class="stat-box"><div class="stat-lbl">SKL STISDU Terbit</div><div class="stat-val green">${a.sklSTISDU||0}</div></div>
+    </div>
+    <div class="lh-section">
+      <div class="lh-section-head" style="cursor:default">📊 Rincian Administrasi</div>
+      <div class="lh-section-body" style="padding:0">
+        <table class="mini-tbl">
+          <thead><tr><th>Item</th><th style="text-align:right">Jumlah</th></tr></thead>
+          <tbody>
+            <tr><td>RPL Khusus — Data Baru</td><td class="rp">${a.rplKhususDataBaru||0} berkas</td></tr>
+            <tr><td>RPL Khusus — Validasi</td><td class="rp">${a.rplKhususValidasi||0} berkas</td></tr>
+            <tr><td>RPL Khusus — On PDDikti</td><td class="rp">${a.rplKhususOnPDDikti||0}</td></tr>
+            <tr><td>RPL Biasa — Total</td><td class="rp">${a.rplTotal||0} berkas</td></tr>
+            <tr><td>Berkas Selesai STISDU</td><td class="rp">${a.berkasSelesaiStisdu||0}</td></tr>
+            <tr><td>Berkas Selesai STITBU</td><td class="rp">${a.berkasSelesaiStitbu||0}</td></tr>
+            <tr><td>Berkas Selesai Lainnya</td><td class="rp">${a.berkasSelesaiLain||0}</td></tr>
+            <tr><td>Data Terevisi STITBU</td><td class="rp">${a.dataTerevisiSTITBU||0}</td></tr>
+            <tr><td>SKL STISDU</td><td class="rp">${a.sklSTISDU||0} dokumen</td></tr>
+            <tr><td>Surat Hybrid STISDU</td><td class="rp">${a.suratHybridSTISDU||0} surat</td></tr>
+            <tr><td>Maintenance Data Hilang</td><td class="rp">${a.maintenanceHilang||0} data</td></tr>
+            <tr class="total-row"><td><b>Total Berkas Selesai</b></td><td class="rp">${a.totalBerkasSelesai||0}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   NARATIF BULANAN
+════════════════════════════════════════════════════════════ */
+
+// Mapping: listId → { divisi, tipe }
+const NARASI_MAP = {
+  'nar-keu-capaian-list':  { divisi: 'Keuangan',     tipe: 'capaian' },
+  'nar-keu-kendala-list':  { divisi: 'Keuangan',     tipe: 'kendala' },
+  'nar-keu-solusi-list':   { divisi: 'Keuangan',     tipe: 'solusi'  },
+  'nar-adm-capaian-list':  { divisi: 'Administrasi', tipe: 'capaian' },
+  'nar-adm-kendala-list':  { divisi: 'Administrasi', tipe: 'kendala' },
+};
+
+function addNarasiItem(listId) {
+  const wrap = document.getElementById(listId);
+  const idx  = wrap.querySelectorAll('.narasi-item').length;
+  const div  = document.createElement('div');
+  div.className = 'narasi-item';
+  div.innerHTML = `<input class="lh-input" placeholder="Tulis poin..." /><button class="dyn-remove" onclick="this.parentElement.remove()">✕</button>`;
+  wrap.appendChild(div);
+  div.querySelector('input').focus();
+}
+
+function getNarasiItems(listId) {
+  return Array.from(document.querySelectorAll(`#${listId} .narasi-item input`))
+    .map(el => el.value.trim()).filter(Boolean);
+}
+
+function fillNarasiItems(listId, items) {
+  const wrap = document.getElementById(listId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  (items || []).forEach(teks => {
+    const div = document.createElement('div');
+    div.className = 'narasi-item';
+    div.innerHTML = `<input class="lh-input" value="${escapeHtml(teks)}" /><button class="dyn-remove" onclick="this.parentElement.remove()">✕</button>`;
+    wrap.appendChild(div);
+  });
+}
+
+async function loadNarasi() {
+  const periode = document.getElementById('narasi-periode').value;
+  const chip    = document.getElementById('narasi-chip');
+  chip.textContent = 'Memuat...'; chip.className = 'status-chip draft';
+
+  // Bersihkan dulu
+  Object.keys(NARASI_MAP).forEach(id => fillNarasiItems(id, []));
+
+  try {
+    const data = await apiGet({ action: 'getLaporanBulananDivisi', periode, divisi: 'Keuangan' });
+    const lapKeu = data ? data.laporanBulanan : null;
+    if (lapKeu && lapKeu.data_narasi) {
+      const n = lapKeu.data_narasi;
+      fillNarasiItems('nar-keu-capaian-list', n.capaianKeu);
+      fillNarasiItems('nar-keu-kendala-list', n.kendalaKeu);
+      fillNarasiItems('nar-keu-solusi-list',  n.solusiKeu);
+    }
+    const dataAdm = await apiGet({ action: 'getLaporanBulananDivisi', periode, divisi: 'Administrasi' });
+    const lapAdm = dataAdm ? dataAdm.laporanBulanan : null;
+    if (lapAdm && lapAdm.data_narasi) {
+      const n = lapAdm.data_narasi;
+      fillNarasiItems('nar-adm-capaian-list', n.capaianAdm);
+      fillNarasiItems('nar-adm-kendala-list', n.kendalaAdm);
+    }
+    const status = lapKeu ? lapKeu.status : (lapAdm ? lapAdm.status : 'draft');
+    chip.className = status === 'narasi_selesai' ? 'status-chip terisi' : status === 'final' ? 'status-chip terisi' : 'status-chip draft';
+    chip.textContent = status === 'narasi_selesai' ? '✓ Dikirim ke GM' : status === 'final' ? '✓ Final' : 'Draft';
+  } catch(e) {
+    chip.className = 'status-chip kosong'; chip.textContent = 'Draft';
+  }
+}
+
+async function saveNarasi(kirimKeGM) {
+  const periode = document.getElementById('narasi-periode').value;
+  const narKeu = {
+    capaianKeu: getNarasiItems('nar-keu-capaian-list'),
+    kendalaKeu: getNarasiItems('nar-keu-kendala-list'),
+    solusiKeu:  getNarasiItems('nar-keu-solusi-list')
+  };
+  const narAdm = {
+    capaianAdm: getNarasiItems('nar-adm-capaian-list'),
+    kendalaAdm: getNarasiItems('nar-adm-kendala-list')
+  };
+  const status = kirimKeGM ? 'narasi_selesai' : 'draft';
+  try {
+    await apiPost('saveNaratifBulanan', { periode, divisi: 'Keuangan',     diisi_oleh: NAMA_USER, status, data_narasi: narKeu });
+    await apiPost('saveNaratifBulanan', { periode, divisi: 'Administrasi', diisi_oleh: NAMA_USER, status, data_narasi: narAdm });
+    const chip = document.getElementById('narasi-chip');
+    chip.className = 'status-chip terisi';
+    chip.textContent = kirimKeGM ? '✓ Dikirim ke GM' : 'Draft tersimpan';
+    toast(kirimKeGM ? '📤 Dikirim ke GM' : '💾 Draft Tersimpan', `Laporan naratif bulan ${periodeLabel(periode)} berhasil ${kirimKeGM ? 'dikirim' : 'disimpan'}.`);
+  } catch(e) {
+    toast('❌ Gagal', e.message, 'err');
+  }
+}
+
+</script>
+</body>
+</html>
